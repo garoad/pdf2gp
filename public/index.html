@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f1">
+    <title>파트보 — 악보를 Guitar Pro로</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">♫</span>
+          <span>파트보</span>
+        </a>
+        <span class="topbar-caption">악보 <span aria-hidden="true">→</span> Guitar Pro</span>
+        <a class="guide-link" href="#notation-guide">음표 입력법 <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="intro">
+        <h1>파트별 악보를 하나의 합주보로</h1>
+        <p>악보를 올리고 파트별 내용과 순서를 확인한 뒤<br class="small-break"> Guitar Pro 파일로 저장하세요.</p>
+      </div>
+
+      <form class="workspace-grid" id="project-form">
+        <section class="parts-panel" aria-labelledby="parts-heading">
+          <div class="section-heading parts-heading">
+            <div class="heading-with-count">
+              <h2 id="parts-heading">파트 악보</h2>
+              <span class="part-count" id="part-count">0개</span>
+            </div>
+            <button class="button button-quiet compact" type="button" id="add-manual">
+              <span aria-hidden="true">+</span> 직접 추가
+            </button>
+          </div>
+
+          <div class="dropzone" id="dropzone">
+            <span class="file-icon" aria-hidden="true"><span>♪</span></span>
+            <div class="dropzone-copy">
+              <p class="dropzone-title">파트별 악보를 여기에 놓으세요</p>
+              <p class="dropzone-detail">PDF · MusicXML · Guitar Pro · 파일당 20 MB</p>
+            </div>
+            <button class="button button-secondary" id="pick-files" type="button">악보 선택</button>
+            <input type="file" id="score-files" accept=".pdf,application/pdf,.musicxml,.xml,.mxl,.gp,.gpx,.gp3,.gp4,.gp5" multiple hidden>
+          </div>
+
+          <p id="import-error" class="error-message block-message" role="status" hidden></p>
+          <p id="import-status" class="visually-hidden" role="status"></p>
+          <ol class="part-list" id="part-list" aria-label="파트 순서"></ol>
+
+          <details class="notation-guide" id="notation-guide">
+            <summary>음표 입력 방법</summary>
+            <div class="notation-guide-body">
+              <p>음표 뒤에 길이를 붙이고, 줄바꿈 또는 <code>|</code>로 마디를 나눕니다. 같은 마디의 서로 다른 성부는 <code>;</code>로 나눕니다. 4/4박자가 기본이며 <code>[3/4]</code>처럼 마디 앞에서 박자를 바꿀 수 있습니다.</p>
+              <code class="notation-example">C4/4 D4/4 [E4+G4]/4 R/4 | A4/1</code>
+              <dl>
+                <div><dt><code>C#4/8</code></dt><dd>도♯ 8분음표</dd></div>
+                <div><dt><code>C4/4.</code></dt><dd>도 점4분음표</dd></div>
+                <div><dt><code>R/4</code></dt><dd>4분쉼표</dd></div>
+                <div><dt><code>[E4+G4]/4</code></dt><dd>미와 솔을 동시에 연주하는 4분음표</dd></div>
+                <div><dt><code>1:0/4</code></dt><dd>타브 1번 줄의 개방현 4분음표</dd></div>
+                <div><dt><code>3:x/16</code></dt><dd>타브 3번 줄을 뮤트한 16분음표</dd></div>
+                <div><dt><code>C4/8t3:2</code></dt><dd>8분음표 셋잇단음의 한 음</dd></div>
+              </dl>
+              <p>타브의 줄 번호는 가장 높은 줄부터 시작합니다. 마디 앞의 <code>[bass]</code>는 낮은음자리표, <code>[key:-3]</code>은 내림표가 세 개 붙은 조표를 뜻합니다.</p>
+              <p>음표 앞의 <code>g</code>는 박 직전의 꾸밈음이고 <code>go</code>는 박에 맞춰 시작하는 꾸밈음입니다. 레가토 슬라이드는 출발 프렛 뒤에 <code>~</code>, 시프트 슬라이드는 <code>&gt;</code>를 붙입니다. <code>g3:9~/8 3:10/8</code>은 3번 줄의 9프렛 앞꾸밈음에서 10프렛으로 이어집니다.</p>
+              <p>같은 줄의 해머온·풀오프는 출발 프렛 뒤에 <code>^</code>를 붙입니다. <code>3:5^/8 3:7/8</code>은 3번 줄의 5프렛에서 7프렛으로 해머온하는 표기입니다.</p>
+              <p>반복 구간의 첫 마디에는 <code>[repeat]</code>, 마지막 마디에는 <code>[repeat:2]</code>를 붙입니다. 첫 마디가 못갖춘마디인 경우에는 <code>[pickup]</code>을 붙입니다.</p>
+              <p>가사는 해당 음표 뒤에 <code>{lyric:"우"}</code>, 코드 이름은 해당 음표나 쉼표 뒤에 <code>{chord:"C#m7"}</code>처럼 붙입니다. 둘째 가사 줄은 <code>{lyric2:"나"}</code>로 붙이며 다섯째 줄까지 지원합니다. PDF에서 읽은 가사와 코드도 이 표기에서 수정할 수 있습니다.</p>
+              <code class="notation-example">C4/4{lyric:"우"}{chord:"C#m7"} R/4{chord:"F"}</code>
+            </div>
+          </details>
+        </section>
+
+        <section class="settings-panel" aria-labelledby="settings-heading">
+          <div class="section-heading"><h2 id="settings-heading">악보 설정</h2></div>
+          <div class="settings-card">
+            <label class="field">
+              <span>곡 제목</span>
+              <input type="text" id="project-title" name="title" maxlength="200" placeholder="Antifreeze" required>
+            </label>
+            <label class="field">
+              <span>아티스트</span>
+              <input type="text" id="project-artist" name="artist" maxlength="200" placeholder="백예린">
+            </label>
+            <label class="field">
+              <span>템포</span>
+              <span class="input-with-unit">
+                <input type="number" id="project-tempo" name="tempo" min="20" max="400" step="1" value="120" required>
+                <span class="input-unit" aria-hidden="true">BPM</span>
+              </span>
+            </label>
+
+            <div class="export-area">
+              <button class="button button-primary export-button" id="export-button" type="submit" disabled>
+                <span class="download-icon" aria-hidden="true">↓</span>
+                <span id="export-label">Guitar Pro 다운로드</span>
+              </button>
+              <p class="export-hint" id="export-hint" aria-live="polite">파트 악보를 추가하면 다운로드할 수 있어요.</p>
+              <p class="export-hint" id="sync-status" role="status" hidden></p>
+              <p class="alignment-message block-message" id="part-alignment" role="status" hidden></p>
+              <p id="export-error" class="error-message block-message" role="alert" tabindex="-1" hidden></p>
+            </div>
+          </div>
+          <p class="encoding-note"><span aria-hidden="true">Aa</span> 가사는 여러 언어를 함께 입력해도 UTF-8로 저장됩니다.</p>
+        </section>
+      </form>
+    </main>
+
+    <template id="part-template">
+      <li class="part-card">
+        <div class="part-top">
+          <span class="part-icon" aria-hidden="true">♪</span>
+          <div class="part-summary">
+            <h3 class="part-title"></h3>
+            <p class="part-source"></p>
+          </div>
+          <div class="part-actions">
+            <button class="icon-button part-up" type="button" aria-label="파트를 위로 이동" title="위로 이동">↑</button>
+            <button class="icon-button part-down" type="button" aria-label="파트를 아래로 이동" title="아래로 이동">↓</button>
+            <button class="icon-button part-remove" type="button" aria-label="파트 삭제" title="파트 삭제">×</button>
+          </div>
+        </div>
+        <div class="part-result">
+          <span class="part-state"></span>
+          <span class="part-metrics"></span>
+          <button class="text-button part-analyze" type="button" hidden>PDF 다시 읽기</button>
+        </div>
+        <ul class="part-warnings" hidden></ul>
+        <details class="part-review" hidden>
+          <summary class="part-review-summary"></summary>
+          <p class="part-review-caption">마디 번호는 업로드한 PDF의 첫 마디부터 센 순서입니다.</p>
+          <ul class="part-issues"></ul>
+        </details>
+        <details class="part-editor">
+          <summary class="part-editor-summary">파트 이름 · 음표 · 가사 편집</summary>
+          <div class="part-editor-body">
+            <div class="part-fields">
+              <label class="field">
+                <span>파트 이름</span>
+                <input class="part-name" type="text" maxlength="120" required>
+              </label>
+              <label class="field">
+                <span>악기</span>
+                <select class="part-instrument"></select>
+              </label>
+            </div>
+            <p class="part-original-hint" hidden>이 파트는 불러온 악보 데이터를 사용해 내보냅니다.</p>
+            <label class="field field-notation part-notation-field">
+              <span>음표</span>
+              <textarea class="part-notation" rows="5" placeholder="C4/4 D4/4 [E4+G4]/4 R/4 | A4/1" spellcheck="false" autocapitalize="off" autocomplete="off" dir="ltr"></textarea>
+              <small class="part-timed-lyrics" hidden>박자에 맞춘 가사는 음표 뒤의 <code>{lyric:"…"}</code> 같은 표기에서 수정합니다.</small>
+            </label>
+            <button class="text-button part-apply" type="button" hidden>PDF에서 읽은 음표와 가사 적용</button>
+            <label class="field part-lyrics-field">
+              <span>가사 <small>선택</small></span>
+              <textarea class="part-lyrics" rows="4" maxlength="32000" placeholder="노랫말을 입력하거나 붙여넣으세요." dir="auto"></textarea>
+            </label>
+          </div>
+        </details>
+      </li>
+    </template>
+  </body>
+</html>

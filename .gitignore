@@ -1,0 +1,10 @@
+node_modules/
+.cache/
+.DS_Store
+
+# Local scores and conversion results.
+/antifreeze/
+/reason/
+/time/
+/zombie/
+/converted/
