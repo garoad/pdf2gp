@@ -36,8 +36,19 @@ npm start
 npm run setup:ocr
 ```
 
-OCR은 [homr-web](https://github.com/jymen/homr-web)을 사용합니다. 악보 인식에 시간이 걸릴 수 있으며, 가사와 복잡한 연주 표기는 파트 편집기에서 확인합니다.
+악보 인식에 시간이 걸릴 수 있으며, 가사와 복잡한 연주 표기는 파트 편집기에서 확인합니다.
 
-## 검증
+## 사용한 오픈소스
 
-`npm test`는 PDF·MusicXML·Guitar Pro 트랙 합치기와 `.gp` 다시 열기를 검증합니다. 다국어 가사, 음표별 가사 위치, 코드, 타브 주법, 여러 오선, 박자표, 반복과 템포 변화를 확인합니다. `time/`, `antifreeze/` 등에 예제 PDF가 있으면 실제 인식 결과도 확인합니다.
+| 구성 요소 | 버전 | 용도 | 라이선스 | 소스 |
+| --- | --- | --- | --- | --- |
+| PDF.js (`pdfjs-dist`) | 6.5.438 | PDF의 글자와 벡터 정보 추출, 스캔 페이지 렌더링 | Apache-2.0 | [PDF.js](https://github.com/mozilla/pdf.js) |
+| alphaTab (`@coderline/alphatab`) | 1.9.0 | MusicXML·Guitar Pro 읽기와 `.gp` 내보내기 | MPL-2.0 | [alphaTab](https://github.com/CoderLine/alphaTab) |
+| fflate | 0.8.4 | `.mxl`과 `.gp`의 ZIP 압축 및 해제 | MIT | [fflate](https://github.com/101arrowz/fflate) |
+| saxes | 6.0.0 | MusicXML과 Guitar Pro 내부 XML 읽기 | ISC | [saxes](https://github.com/lddubeau/saxes) |
+| `@napi-rs/canvas` | 1.2.1 | Node.js에서 PDF 페이지를 이미지로 렌더링 | MIT | [Canvas](https://github.com/Brooooooklyn/canvas) |
+| homr-web | 0.6.3 | 스캔한 오선보와 타브 인식 | AGPL-3.0-only | [homr-web](https://github.com/jymen/homr-web) |
+| ONNX Runtime Web (`onnxruntime-web`) | 1.30.0 | 스캔 악보 인식 모델 추론 | MIT | [ONNX Runtime](https://github.com/microsoft/onnxruntime) |
+| OpenCV.js (`@techstark/opencv-js`) | 4.12.0-release.1 | 스캔 이미지 전처리 | Apache-2.0 | [OpenCV.js](https://github.com/TechStark/opencv-js) |
+
+스캔 악보 인식에는 homr의 ONNX 체크포인트와 homr-web의 타브 숫자 분류기를 사용합니다. 타브 숫자 분류기 가중치는 CC BY-SA 3.0이며, 모델별 출처와 라이선스는 homr-web의 NOTICE에 정리되어 있습니다. [homr 체크포인트](https://github.com/liebharc/homr/releases/tag/onnx_checkpoints) · [homr-web NOTICE](https://github.com/jymen/homr-web/blob/v0.6.3%2Bhomr0.7.0/NOTICE)
